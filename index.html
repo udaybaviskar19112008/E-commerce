@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO META -->
+  <title>ShopKart - Online Store</title>
+  <meta name="description" content="Buy best products at affordable prices. Shoes, T-shirts, Watches and more.">
+  <meta name="keywords" content="ecommerce, online shopping, shoes, tshirt, watch">
+  <meta name="author" content="ShopKart">
+
+  <!-- Open Graph (for sharing) -->
+  <meta property="og:title" content="ShopKart Store">
+  <meta property="og:description" content="Affordable online shopping store">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/263/263142.png">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+    }
+
+    header {
+      background: #111;
+      color: white;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 24px;
+    }
+
+    .search-box {
+      padding: 5px;
+      width: 200px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .product {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .product:hover {
+      transform: scale(1.03);
+    }
+
+    .product img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+    }
+
+    .product h3 {
+      margin: 10px 0;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #cart {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 280px;
+      height: 100%;
+      background: #fff;
+      border-left: 2px solid #ddd;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    #cart h2 {
+      margin-bottom: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #111;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ShopKart</h1>
+  <input type="text" class="search-box" placeholder="Search..." oninput="searchProducts(this.value)">
+</header>
+
+<div class="container" id="product-list"></div>
+
+<!-- <div id="cart">
+  <h2>Cart</h2>
+  <div id="cart-items"></div>
+  <hr>
+  <h3>Total: ₹<span id="total">0</span></h3>
+</div> -->
+
+<footer>
+  <p>© 2026 ShopKart. All rights reserved.</p>
+</footer>
+
+<script>
+  const products = [
+    {
+      id: 1,
+      name: "Running Shoes",
+      price: 1999,
+      image: "https://pngimg.com/uploads/running_shoes/running_shoes_PNG5816.png"
+    },
+    {
+      id: 2,
+      name: "Casual T-Shirt",
+      price: 799,
+      image: "https://pngimg.com/uploads/tshirt/tshirt_PNG5450.png"
+    },
+    {
+      id: 3,
+      name: "Smart Watch",
+      price: 2499,
+      image: "https://pngimg.com/uploads/watches/watches_PNG9876.png"
+    }
+  ];
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  function renderProducts(list = products) {
+    const container = document.getElementById("product-list");
+    container.innerHTML = "";
+
+    list.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "product";
+      div.innerHTML = `
+        <img src="${p.image}">
+        <h3>${p.name}</h3>
+        <p>₹${p.price}</p>
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function addToCart(id) {
+    const product = products.find(p => p.id === id);
+
+    const existing = cart.find(item => item.id === id);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ ...product, qty: 1 });
+    }
+
+    saveCart();
+    renderCart();
+  }
+
+  function removeItem(id) {
+    cart = cart.filter(item => item.id !== id);
+    saveCart();
+    renderCart();
+  }
+
+  function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cart-items");
+    const totalEl = document.getElementById("total");
+    container.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach(item => {
+      total += item.price * item.qty;
+
+      const div = document.createElement("div");
+      div.className = "cart-item";
+      div.innerHTML = `
+        ${item.name} x${item.qty}
+        <button onclick="removeItem(${item.id})">X</button>
+      `;
+
+      container.appendChild(div);
+    });
+
+    totalEl.textContent = total;
+  }
+
+  function searchProducts(query) {
+    const filtered = products.filter(p =>
+      p.name.toLowerCase().includes(query.toLowerCase())
+    );
+    renderProducts(filtered);
+  }
+
+  renderProducts();
+  renderCart();
+</script>
+
+</body>
+</html>
